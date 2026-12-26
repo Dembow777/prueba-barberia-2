@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101010" />
+  <title>Barbería Urbana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Anton&family=Permanent+Marker&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.png"><link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Barbería Urbana inicio">
+        <img class="brand-logo" src="logo.png" alt="">
+        <span><b>BARBERÍA</b><small>URBANA</small></span>
+      </a>
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <nav id="adminNav" class="nav-list">
+        <button class="nav-item active" data-view="dashboard">Resumen</button>
+        <button class="nav-item" data-view="appointments">Turnos</button>
+        <button class="nav-item" data-view="clients">Clientes</button>
+        <button class="nav-item" data-view="services">Servicios</button>
+        <button class="nav-item" data-view="store">Tienda</button>
+        <button class="nav-item" data-view="finance">Finanzas</button>
+        <button class="nav-item" data-view="loyalty">Fidelización</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="exitAdmin">Salir del panel</button>
+        <button class="nav-item" data-view="settings">Configuración</button>
+        <div class="side-user"><img class="avatar-logo" src="logo.png" alt=""><div><b>Barbería Urbana</b><small>Administrador</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
+        <div><div class="eyebrow" id="dateLabel">PANEL DE CONTROL</div><h1 id="pageTitle">Resumen</h1></div>
+        <div class="top-actions">
+          
+          <button class="primary-btn" id="quickBooking">＋ Nuevo turno</button>
+        </div>
+      </header>
+
+      <section id="dashboardView" class="view active">
+        <div class="welcome-row">
+          <div><h2>Resumen del día</h2><p class="muted">Este es el estado de tu negocio.</p></div>
+          <div class="today-chip"><span class="live-dot"></span><span id="todayText">Hoy</span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Turnos de hoy</span><span class="stat-icon">▣</span></div><strong id="statToday">0</strong><small class="muted">Reservas registradas</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Ingresos del día</span><span class="stat-icon">＄</span></div><strong id="statMonth">$0</strong><small class="muted">Pagos registrados</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Clientes</span><span class="stat-icon">♙</span></div><strong id="statClients">0</strong><small class="muted">En tu agenda</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Por confirmar</span><span class="stat-icon">◷</span></div><strong id="statPending">0</strong><small class="muted">Turnos pendientes</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Próximos turnos</h3></div><button class="text-btn" data-goto="appointments">Ver todos</button></div>
+            <div id="dashboardAppointments" class="appointment-list"></div>
+          </article>
+          <article class="panel dark-panel">
+            <h3>Tu barbería</h3>
+            <p class="muted">Gestioná tu agenda, cuidá a tus clientes y hacé crecer tu barbería desde un solo lugar.</p>
+            <div class="dark-divider"></div><div class="mini-metric"><span>Servicios activos</span><b id="activeServices">0</b></div><div class="mini-metric"><span>Sellos entregados</span><b id="totalStamps">0</b></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="appointmentsView" class="view">
+        <div class="section-toolbar"><div><h2>Gestión de turnos</h2><p class="muted">Administrá las reservas de tu barbería.</p></div><button class="primary-btn" id="addAppointment">＋ Agendar turno</button></div>
+        <div class="filter-row"><input id="appointmentSearch" class="search-input" placeholder="Buscar por cliente o servicio..." /><select id="appointmentFilter"><option value="all">Todos los estados</option><option value="Pendiente">Pendientes</option><option value="Confirmado">Confirmados</option><option value="Finalizado">Finalizados</option><option value="Cancelado">Cancelados</option><option value="Rechazado">Rechazados</option></select><select id="appointmentBarber"><option value="">Todos los barberos</option><option value="1">Carlos Godoy</option><option value="2">Fer Escobar</option><option value="3">Valentín Gil</option></select><input type="date" id="appointmentDate" /></div>
+        <div id="barberTotal" class="panel barber-total" aria-live="polite" hidden></div>
+        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>SERVICIO</th><th>FECHA Y HORA</th><th>PRECIO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead><tbody id="appointmentsTable"></tbody></table></div></div>
+      </section>
+
+      <section id="clientsView" class="view">
+        <div class="section-toolbar"><div><h2>Clientes</h2><p class="muted">Conocé y cuidá a quienes eligen Barbería Urbana.</p></div><button class="primary-btn" id="addClient">＋ Nuevo cliente</button></div>
+        <div class="filter-row"><input id="clientSearch" class="search-input" placeholder="Buscar cliente por nombre o teléfono..." /></div>
+        <div id="clientsGrid" class="clients-grid"></div>
+      </section>
+
+      <section id="servicesView" class="view">
+        <div class="section-toolbar"><div><h2>Servicios y precios</h2><p class="muted">Mantené actualizada tu lista de servicios.</p></div><button class="primary-btn" id="addService">＋ Nuevo servicio</button></div>
+        <div id="servicesGrid" class="services-grid"></div>
+      </section>
+
+      <section id="storeView" class="view">
+        <div class="section-toolbar"><div><h2>Tienda</h2><p class="muted">Tocá una bebida para sumarla a la venta.</p></div><button class="outline-btn" id="addDrink">＋ Nueva bebida</button></div>
+        <div class="stats-grid finance-stats"><article class="stat-card"><span class="muted">Bebidas vendidas hoy</span><strong id="drinksToday">0</strong></article><article class="stat-card"><span class="muted">Cobrado hoy</span><strong id="drinksMoney">$0</strong></article><article class="stat-card"><span class="muted">Cobrado este mes</span><strong id="drinksMonth">$0</strong></article></div>
+        <div class="store-layout"><div id="drinksGrid" class="drinks-grid"></div><div class="panel"><h3>Venta actual</h3><div id="cartList"></div><label class="store-pay">Forma de pago<select id="payMethod"><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label><button class="primary-btn" id="chargeBtn">Cobrar</button></div></div>
+        <div class="panel table-panel"><div class="panel-heading"><h3>Ventas de hoy</h3></div><div class="table-wrap"><table><thead><tr><th>HORA</th><th>DETALLE</th><th>PAGO</th><th>TOTAL</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
+      </section>
+
+      <section id="financeView" class="view">
+        <div class="section-toolbar"><div><h2>Finanzas</h2><p class="muted">Ingresos registrados por turnos finalizados.</p></div><button class="outline-btn" id="exportCsv">↓ Exportar CSV</button></div>
+        <div class="stats-grid finance-stats"><article class="stat-card"><span class="muted">Ingresos totales</span><strong id="financeTotal">$0</strong></article><article class="stat-card"><span class="muted">Este mes</span><strong id="financeMonth">$0</strong></article><article class="stat-card"><span class="muted">Turnos finalizados</span><strong id="financeCompleted">0</strong></article></div>
+        <div class="panel table-panel"><div class="panel-heading"><div><h3>Servicios cobrados</h3></div></div><div class="table-wrap"><table><thead><tr><th>FECHA</th><th>CLIENTE</th><th>CONCEPTO</th><th>MÉTODO</th><th>IMPORTE</th></tr></thead><tbody id="financeTable"></tbody></table></div></div>
+        <p class="notice">Los importes son registros internos. No son facturas fiscales ni comprobantes electrónicos.</p>
+      </section>
+
+      <section id="loyaltyView" class="view">
+        <div class="section-toolbar"><div><h2>Sellos y recompensas</h2><p class="muted">Cada visita finalizada suma un sello automáticamente.</p></div><button class="outline-btn" id="loyaltySettings">⚙ Configurar recompensa</button></div>
+        <div class="loyalty-hero"><div><h2>Tarjeta de sellos</h2><p>Completá <b id="stampGoalText">5 visitas</b> y desbloqueá una recompensa.</p></div><div class="stamp-preview" id="stampPreview"></div></div>
+        <div class="panel"><div class="panel-heading"><h3>Progreso de clientes</h3></div><div id="loyaltyList"></div></div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <div class="section-toolbar"><div><h2>Configuración</h2><p class="muted">Datos básicos del negocio.</p></div></div>
+        <div class="panel settings-panel"><label>Nombre comercial<input id="businessName" value="Barbería Urbana"></label><label>WhatsApp de la barbería<input id="businessPhone" placeholder="Ej: 2657..." /></label><label>Instagram<input id="businessInstagram" placeholder="@elfilobarber" /></label><label>Dirección<input id="businessAddress" placeholder="Dirección del local" /></label><button class="primary-btn" id="saveSettings">Guardar cambios</button></div>
+        <div class="panel settings-panel" id="schedulePanel"><label>Mañana: abre<input type="time" id="schOpen"></label><label>Mañana: cierra<input type="time" id="schClose"></label><label>Tarde: abre<input type="time" id="schOpen2"></label><label>Tarde: cierra<input type="time" id="schClose2"></label><label>Intervalo entre turnos<select id="schStep"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><label>Días que se trabaja<div id="schDays" class="chips"></div></label><label>Cerrar un día puntual (feriado, vacaciones)<input type="date" id="schDate"></label><button class="outline-btn" id="addClosedDate" type="button">Agregar día cerrado</button><div id="closedDates" class="chips" style="grid-column:1/-1"></div><button class="primary-btn" id="saveSchedule">Guardar horarios</button></div>
+        <div class="panel settings-panel" id="barberOffPanel"><h3>Ausencias de cada barbero</h3><label>Barbero<select id="offBarber"></select></label><label>Se repite<select id="offType"><option value="date">Una fecha puntual</option><option value="week">Todas las semanas</option></select></label><label id="offDateBox">Fecha<input type="date" id="offDate"></label><label id="offDayBox" hidden>Día<select id="offDay"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label><label>No atiende desde (vacío = todo el día)<input type="time" id="offFrom"></label><label>Hasta<input type="time" id="offTo"></label><button class="primary-btn" id="addOff" type="button">Guardar ausencia</button><div id="offList" class="chips"></div></div>
+        <p class="notice">Los datos se guardan online y se comparten entre dispositivos.</p>
+      </section>
+
+      <section id="customerView" class="view customer-view">
+        <div class="customer-hero"><div><h2>Reservá tu turno</h2><p>Elegí tu servicio, encontrá un horario y reservá en unos pasos.</p><button class="primary-btn" id="customerBook">Reservar turno</button></div><img class="hero-logo-img" src="logo.png" alt="Logo de Barbería Urbana"></div>
+        <div id="accountBar" class="chips account-strip"></div>
+        <div class="section-toolbar customer-services-head"><div><h2>Elegí tu barbero</h2></div></div>
+        <div id="barberStrip" class="barber-strip"></div>
+        <div class="section-toolbar customer-services-head"><div><h2>Servicios</h2></div></div>
+        <div id="customerServices" class="services-grid"></div>
+        <div class="section-toolbar customer-services-head"><div><h2>Tu turno</h2></div></div>
+        <div id="myAppts" class="services-grid" aria-live="polite"></div>
+        <div class="customer-lower"><div><h2>Tarjeta de sellos</h2><p class="muted">Sumá un sello por cada visita completada.</p></div><div class="customer-stamp-card" id="stampCard" tabindex="0" role="button" aria-label="Ver premios de la tarjeta"><b id="customerStampCount">0 / 5</b><span>SELLOS ACUMULADOS</span><div id="customerStampDots" class="stamp-dots"></div><div id="customerRewards" class="rewards-back"></div></div></div>
+      </section>
+    </main>
+  </div>
+
+  <button class="admin-btn" id="adminBtn">▣ Panel admin</button>
+  <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema claro u oscuro">◐</button>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="modalContent"></div></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+  <script src="tienda.js"></script>
+  <script src="nube.js"></script>
+</body>
+</html>
